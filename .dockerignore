@@ -1,0 +1,26 @@
+# Root .dockerignore — applies when build context is the monorepo root (web service)
+node_modules
+.git
+.env
+.env.*
+*.log
+.dockerignore
+.vscode
+
+# NestJS build artifacts (not needed for web)
+apps/api/dist
+apps/api/node_modules
+
+# Next.js build artifacts
+apps/web/.next
+apps/web/node_modules
+
+apps/docs/context
+README.md
+LICENSE
+
+# Workspace package build artifacts
+packages/*/node_modules
+
+Dockerfile*
+docker-compose*

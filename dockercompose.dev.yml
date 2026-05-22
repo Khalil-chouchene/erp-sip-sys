@@ -1,0 +1,52 @@
+# ═══════════════════════════════════════════════════════════════════
+# GROUPESIP — Docker Compose DEV
+# Racine : nest-next-project/docker-compose.dev.yml
+#
+# Usage :
+#   docker compose -f docker-compose.dev.yml up -d --build
+#   docker compose -f docker-compose.dev.yml down
+#   docker compose -f docker-compose.dev.yml logs -f api
+# ═══════════════════════════════════════════════════════════════════
+
+services:
+# ─── Postgres DB ───────────────────────────────────────────────
+
+
+
+
+
+
+
+
+  # ─── Hono API ───────────────────────────────────────────────
+  
+
+
+
+
+
+
+
+
+  # ─── Next.js Web ──────────────────────────────────────────────
+  web:
+    build:
+      context: .                          # monorepo root — résout les packages @repo/*
+      dockerfile: apps/web/docker/dockerfile.dev
+    container_name: gsip_web_dev
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - '${FRONTEND_PORT:-3000}:3000'
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}            # utilisé côté navigateur
+      NEXT_PUBLIC_API_URL_INTERNAL: http://api:3001          # utilisé côté serveur Next.js (SSR)
+    volumes:
+      - ./apps/web:/app/apps/web          # hot-reload : source web montée
+      - web_node_modules:/app/node_modules  # node_modules root workspace préservés
+    networks:
+      - gsip_net_dev
