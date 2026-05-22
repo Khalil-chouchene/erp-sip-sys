@@ -1,0 +1,198 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  previewFeatures = ["fullTextSearchPostgres"] 
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  MAGASINIER
+  RESPONSABLE_ACHAT
+  RESPONSABLE_PRODUCTION
+  DIRECTEUR
+  COMPTABLE
+}
+
+enum ProductCategory {
+  BOBINE_FILS
+  BUTTONS 
+  LABELS
+  RUBANS
+  AUTRE
+}
+
+enum UnitType {
+  KG
+  METRE
+  PIECE
+  BOITE
+}
+
+enum StockMovementType {
+  RECEPTION
+  DISTRIBUTION
+  RETOUR
+  AJUSTEMENT
+  INVENTAIRE
+  PERTE
+}
+
+enum MovementSource {
+  PURCHASE
+  DISTRIBUTION
+  RETOUR
+  ADJUSTMENT
+  WEIGHT_CONTROL
+}
+
+enum SupplierFamily {
+  TRANSPORT_MARCHANDISES
+  MATIERES_PREMIERES
+  FILS_ET_BOBINES
+  TISSUS
+  LABELS
+  ACCESSOIRES
+  EMBALLAGE
+  FOURNITURES_INDUSTRIELLES
+  MAINTENANCE_EQUIPMENT
+  SERVICES_LOGISTIQUES
+  SOUS_TRAITANCE_PRODUCTION
+  IMPORT_EXPORT
+  PRESTATAIRE_IT
+  PRESTATAIRE_FINANCIER
+  AUTRE
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────────
+
+model User {
+  id        Int      @id @default(autoincrement())
+  fullName  String
+  email     String   @unique
+  password  String
+  role      Role
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  stockMovements StockMovement[]
+  auditLogs      AuditLog[]
+}
+
+model Product {
+  id            Int             @id @default(autoincrement())
+  code          String          @unique
+  name          String
+  sku           String
+  description   String?
+  category      ProductCategory
+  unit          UnitType
+  unitWeightKg  Float?
+  minStockLevel Float
+  isActive      Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  stockLevel     StockLevel?
+  stockMovements StockMovement[]
+
+  supplierProducts SupplierProduct[]
+}
+
+model Supplier {
+  id                 Int      @id @default(autoincrement())
+
+  name               String
+  matriculeF         String   @unique // Matricule fiscale
+  creditAccount      String?  // Compte crédit
+  debitAccount       String?  // Compte débit
+  retenueAccount     String?  // Compte retenue
+
+  email              String?
+  address            String?
+  family             String?  // Famille
+  tva                String?  // TVA
+  website            String?  // Siteweb
+  phone1             String?
+  phone2             String?
+  fax                String?
+
+  isActive           Boolean  @default(true)
+
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  supplierProducts SupplierProduct[]
+}
+
+model SupplierProduct {
+  id             Int @id @default(autoincrement())
+
+  supplierId     Int
+  productId      Int
+
+  purchasePrice  Float
+  currency       String   @default("TND")
+
+  leadTimeDays   Int?
+
+  lastPriceDate  DateTime? @default(now())
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  supplier       Supplier @relation(fields: [supplierId], references: [id])
+  product        Product  @relation(fields: [productId], references: [id])
+
+  @@unique([supplierId, productId])
+  @@index([productId])
+  @@index([supplierId])
+}
+
+model StockLevel {
+  id             Int      @id @default(autoincrement())
+  productId      Int      @unique
+  quantityKg     Float    @default(0)
+  quantityPieces Int    @default(0) 
+  reservedQtyKg  Float    @default(0) // reserved for production
+  updatedAt      DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([productId])
+}
+
+model StockMovement {
+  id         Int               @id @default(autoincrement())
+  type       StockMovementType
+  source     MovementSource
+  productId  Int
+  quantityKg Float
+  userId     Int
+  reference  String?
+  notes      String?
+  createdAt  DateTime          @default(now())
+
+  product Product @relation(fields: [productId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  action    String
+  entity    String
+  entityId  Int
+  details   Json?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
