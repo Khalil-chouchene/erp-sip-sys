@@ -80,7 +80,7 @@ incomplete code → load it. Otherwise stay focused on the current module doc.
 ## Stack
 
 - **Frontend:** Next.js (App Router) + React + TypeScript
-- **Backend:** NestJS + TypeScript
+- **Backend:** HonoJS + TypeScript
 - **ORM:** Prisma only — no raw SQL except for complex reports
 - **DB:** PostgreSQL
 - **Auth:** JWT + bcrypt

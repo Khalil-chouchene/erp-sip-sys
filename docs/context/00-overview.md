@@ -26,7 +26,7 @@
 | Layer | Technology |
 |---|---|
 | Frontend | Next.js (App Router) + React + TypeScript |
-| Backend | NestJS + TypeScript |
+| Backend | HonoJSJS + TypeScript |
 | ORM | Prisma |
 | Database | PostgreSQL |
 | IoT | MQTT + EMQX broker |
@@ -92,7 +92,7 @@
 
 ---
 
-## NestJS Backend Modules
+## HonoJSJS Backend Modules
 
 | Module | Responsibility |
 |---|---|
@@ -117,7 +117,7 @@
 
 ```
 frontend   → Next.js      port 3000
-backend    → NestJS       port 3001
+backend    → HonoJSJS       port 3001
 database   → PostgreSQL   port 5432
 broker     → EMQX         MQTT: 1883 / Dashboard: 18083
 proxy      → Nginx        80 (dev) / 443 (prod)

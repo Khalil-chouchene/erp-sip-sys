@@ -26,7 +26,7 @@ Physical scale (model TBD)
   → Hardware interface: RS232 / USB / Ethernet
   → MQTT Bridge (adapter — to be selected with scale model)
   → EMQX Broker (Docker, port 1883)
-  → NestJS WeightControlModule (MQTT subscriber)
+  → HonoJS ??  WeightControlModule (MQTT subscriber)
   → PostgreSQL
 
 MQTT topic: groupesip/scale/{deviceId}/weight
